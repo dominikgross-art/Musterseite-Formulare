@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installateur Musterseite – Meisterbetrieb</title>
+  <meta name="description" content="Installateur-Meisterbetrieb Hartberg (Steiermark): Sanitär, Heizung, Bad-Sanierung & 24h-Notdienst – Festpreis vorab, saubere Baustelle, mit Abnahme." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F8F7F4',
+            ink: '#15212B',
+            muted: '#5E6B72',
+            line: '#E7E3DB',
+            cool: '#0EA5C4',
+            cooldeep: '#0E7490',
+            warm: '#F2840C',
+            warmdeep: '#C2410C',
+          },
+          fontFamily: {
+            display: ['Sora','ui-sans-serif','system-ui','sans-serif'],
+            sans: ['Inter','ui-sans-serif','system-ui','-apple-system','sans-serif'],
+            mono: ['ui-monospace','SFMono-Regular','Menlo','monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { -webkit-font-smoothing: antialiased; }
+    h1,h2,h3,.font-display { font-family:'Sora', ui-sans-serif, system-ui, sans-serif; letter-spacing:-0.02em; }
+    .eyebrow { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color:#0E7490; }
+
+    /* Leitidee „Kalt → Warm" */
+    .grad-cw { background:linear-gradient(90deg,#0EA5C4,#22B8CF 38%,#F2840C 78%,#C2410C); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .txt-cool { color:#0E7490; } .txt-warm { color:#C2410C; }
+
+    /* Rohr-Fortschrittsleiste (füllt sich kalt→warm) */
+    #pipebar { position:fixed; top:0; left:0; right:0; height:4px; z-index:60; background:rgba(21,33,43,.06); }
+    #pipebar > i { display:block; height:100%; width:0; background:linear-gradient(90deg,#0EA5C4,#22B8CF,#F2840C,#C2410C); background-size:100vw 100%; background-attachment:fixed; transition:width .12s linear; }
+
+    /* Hero-Flusslinie */
+    .flowline { stroke-dasharray:10 14; animation:flow 2.4s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset:-48; } }
+
+    /* Hero-Gauge */
+    .gauge { background:linear-gradient(90deg,#0EA5C4,#22B8CF 40%,#F2840C 80%,#C2410C); }
+
+    /* Buttons */
+    .btn-ink { background:#15212B; color:#fff; border-radius:.7rem; font-weight:600; transition:background .2s ease, transform .2s ease, box-shadow .2s ease; }
+    .btn-ink:hover { background:#0E7490; transform:translateY(-1px); box-shadow:0 14px 30px -14px rgba(14,116,144,.7); }
+    .btn-out { border:1px solid #15212B; color:#15212B; border-radius:.7rem; font-weight:600; transition:.2s ease; }
+    .btn-out:hover { background:#15212B; color:#fff; }
+    .btn-warm { background:#C2410C; color:#fff; border-radius:.7rem; font-weight:700; transition:.2s ease; }
+    .btn-warm:hover { transform:translateY(-1px); box-shadow:0 14px 30px -14px rgba(194,65,12,.6); }
+
+    /* Leistungen: Kalt/Warm-Spalten mit Rohr-Trenner */
+    .pipe-div { background:linear-gradient(#0EA5C4,#22B8CF 45%,#F2840C 70%,#C2410C); }
+    .lcard { transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .lcard:hover { transform:translateY(-3px); box-shadow:0 24px 50px -28px rgba(21,33,43,.35); }
+    .lcard.cool:hover { border-color:#0EA5C4; }
+    .lcard.warm:hover { border-color:#F2840C; }
+
+    /* Ablauf: Ventil-Route */
+    .valveline { position:absolute; top:28px; left:50%; right:-50%; height:3px; background:repeating-linear-gradient(90deg,#0EA5C4 0 16px,transparent 16px 24px); z-index:0; }
+    .valvestep:last-child .valveline { display:none; }
+    @media (max-width:767px){ .valveline { display:none; } }
+    .valve { width:58px; height:58px; border-radius:14px; background:#fff; border:2px solid #0E7490; display:flex; align-items:center; justify-content:center; position:relative; z-index:1; color:#0E7490; }
+    @media (min-width:768px){ .valve { margin-left:auto; margin-right:auto; } }
+
+    /* Funnel */
+    .funnel-step { display:none; }
+    .funnel-step.active { display:block; animation:fadeUp .4s cubic-bezier(.16,1,.3,1); }
+    .option-card { cursor:pointer; border-radius:.9rem; background:#fff; border:1px solid #E7E3DB; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; min-height:48px; }
+    .option-card:hover { border-color:#0EA5C4; transform:translateY(-2px); box-shadow:0 14px 30px -16px rgba(14,165,196,.45); }
+    .option-card.selected { border-color:#0EA5C4; box-shadow:0 0 0 2px rgba(14,165,196,.25); }
+    .option-card.warmpick.selected { border-color:#C2410C; box-shadow:0 0 0 2px rgba(194,65,12,.25); }
+    .option-card.selected .check-icon { display:flex; }
+    .option-card.selected .no-check { display:none; }
+    .check-icon { display:none; }
+    .progress-bar { transition:width .45s cubic-bezier(.16,1,.3,1); }
+    .fld { background:#fff; border:1px solid #E7E3DB; color:#15212B; border-radius:.6rem; }
+    .fld::placeholder { color:#9aa3af; }
+    .fld:focus { outline:none; border-color:#0EA5C4; box-shadow:0 0 0 3px rgba(14,165,196,.14); }
+
+    #demo-note-card { animation:fadeUp .35s cubic-bezier(.16,1,.3,1); }
+    @media (prefers-reduced-motion: reduce) { #demo-note-card { animation:none; } }
+
+    .frame { position:relative; overflow:hidden; border-radius:1rem; border:1px solid #E7E3DB; }
+    .frame img { display:block; transition:transform .5s cubic-bezier(.16,1,.3,1); }
+    .galitem:hover .frame img { transform:scale(1.05); }
+
+    /* Scroll-Reveal */
+    .reveal { opacity:0; transform:translateY(26px); transition:opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+    .reveal.in { opacity:1; transform:none; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(14px);} to { opacity:1; transform:none;} }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity:1 !important; transform:none !important; transition:none !important; }
+      .funnel-step.active { animation:none; }
+      .flowline { animation:none; }
+      html { scroll-behavior:auto; }
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink font-sans">
+
+<!-- Rohr-Fortschrittsleiste -->
+<div id="pipebar" aria-hidden="true"><i></i></div>
+
+<!-- ============================================================ NAVIGATION ============================================================ -->
+<header id="navigation" class="sticky top-0 z-50 w-full border-b border-line bg-paper/85 backdrop-blur">
+  <div class="max-w-7xl mx-auto w-full px-6 md:px-10 flex items-center justify-between h-16 md:h-20">
+    <a href="#hero" class="flex items-center gap-2 shrink-0">
+      <span class="inline-flex size-8 items-center justify-center rounded-md bg-ink text-white"><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13z"/></svg></span>
+      <span class="text-xl font-bold font-display tracking-tight">Installateur<span class="txt-cool">.</span></span>
+    </a>
+    <button type="button" onclick="openDemoNote()" class="demo-chip hidden sm:inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-[0.62rem] font-mono uppercase tracking-[0.16em] text-muted hover:text-ink hover:border-cooldeep transition-colors" aria-label="Hinweis zur Musterseite">
+      <span class="inline-block size-1.5 rounded-full bg-cool"></span> Musterseite
+    </button>
+    <nav class="hidden lg:flex items-center gap-9">
+      <a href="#leistungen" class="text-sm font-medium text-muted hover:text-ink transition-colors">Leistungen</a>
+      <a href="#ablauf" class="text-sm font-medium text-muted hover:text-ink transition-colors">Ablauf</a>
+      <a href="#referenzen" class="text-sm font-medium text-muted hover:text-ink transition-colors">Vorher / Nachher</a>
+      <a href="#notdienst" class="text-sm font-medium text-muted hover:text-ink transition-colors">Notdienst</a>
+      <a href="#kontakt" class="text-sm font-medium text-muted hover:text-ink transition-colors">Kontakt</a>
+      <a href="#anfrage" class="btn-ink inline-flex items-center gap-2 px-5 py-2.5 text-sm">Online-Anfrage starten <span aria-hidden="true">→</span></a>
+    </nav>
+    <button id="nav-toggle" class="-mr-1 flex size-10 flex-col items-center justify-center gap-[5px] lg:hidden" aria-label="Menü öffnen">
+      <span class="h-0.5 w-6 bg-ink"></span><span class="h-0.5 w-6 bg-ink"></span><span class="h-0.5 w-6 bg-ink"></span>
+    </button>
+  </div>
+  <div id="mobile-menu" class="hidden lg:hidden border-t border-line bg-paper px-6 py-4 flex flex-col gap-4">
+    <a href="#leistungen" class="text-sm font-medium hover:text-cooldeep transition-colors">Leistungen</a>
+    <a href="#ablauf" class="text-sm font-medium hover:text-cooldeep transition-colors">Ablauf</a>
+    <a href="#referenzen" class="text-sm font-medium hover:text-cooldeep transition-colors">Vorher / Nachher</a>
+    <a href="#notdienst" class="text-sm font-medium hover:text-cooldeep transition-colors">Notdienst</a>
+    <a href="#kontakt" class="text-sm font-medium hover:text-cooldeep transition-colors">Kontakt</a>
+    <a href="#anfrage" class="btn-ink inline-flex items-center justify-center px-5 py-3 text-sm w-full">Online-Anfrage starten →</a>
+  </div>
+</header>
+
+<!-- ============================================================ HERO (Kalt→Warm-Diptychon) ============================================================ -->
+<section id="hero" class="relative w-full overflow-hidden">
+  <!-- Kalt→Warm-Wash -->
+  <div class="absolute inset-0 pointer-events-none" style="background:
+        radial-gradient(60% 80% at 12% 20%, rgba(14,165,196,.16), transparent 60%),
+        radial-gradient(60% 80% at 88% 80%, rgba(242,132,12,.16), transparent 60%);"></div>
+  <!-- Flusslinie (dezent am unteren Rand, nicht hinter dem Text) -->
+  <svg class="absolute left-0 right-0 bottom-4 md:bottom-6 w-full h-12 opacity-30 pointer-events-none" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 50 C 200 10, 360 90, 600 50 S 1000 10, 1200 50" fill="none" stroke="url(#hg)" stroke-width="3" class="flowline"/>
+    <defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#0EA5C4"/><stop offset="1" stop-color="#C2410C"/></linearGradient></defs>
+  </svg>
+
+  <div class="relative max-w-5xl mx-auto px-6 md:px-10 pt-20 pb-16 md:pt-28 md:pb-24 text-center">
+    <p class="eyebrow mb-6">Sanitär · Heizung · Bad · Notdienst — Hartberg, Steiermark</p>
+    <h1 class="text-5xl md:text-7xl lg:text-[5.4rem] font-extrabold leading-[0.98] mb-7">
+      <span class="txt-cool">Wasser, das hält.</span><br/>
+      <span class="txt-warm">Wärme, die bleibt.</span>
+    </h1>
+    <p class="text-lg md:text-xl text-muted max-w-2xl mx-auto mb-9">
+      Ein Rohrbruch reicht – beim zweiten rufen Sie uns an. Wir reparieren und bauen so, dass es hält: Festpreis vorab, saubere Baustelle, schriftliche Abnahme. Vom tropfenden Ventil bis zur neuen Wärmepumpe.
+    </p>
+    <div class="flex flex-col items-center gap-3 mb-12">
+      <a href="#anfrage" class="btn-ink inline-flex items-center justify-center gap-2 px-9 py-4 text-lg">Online-Anfrage starten <span aria-hidden="true">→</span></a>
+      <p class="text-sm text-muted">Dauert keine 3 Minuten · unverbindlich · <a href="#leistungen" class="underline hover:text-ink">Leistungen ansehen</a></p>
+    </div>
+
+    <!-- Kalt→Warm-Gauge -->
+    <div class="max-w-xl mx-auto">
+      <div class="flex items-center justify-between text-xs font-mono text-muted mb-2 px-1">
+        <span class="inline-flex items-center gap-1.5"><svg class="size-4 text-cool" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13z"/></svg> Sanitär · Bad</span>
+        <span class="inline-flex items-center gap-1.5">Heizung · Notdienst <svg class="size-4 text-warm" fill="currentColor" viewBox="0 0 24 24"><path d="M12 23a8 8 0 0 0 8-8c0-3-2-5-3-7-2 1-3 2-3 4 0-3-1-5-4-7-1 4-5 6-5 11a8 8 0 0 0 7 7z"/></svg></span>
+      </div>
+      <div class="gauge h-2.5 rounded-full"></div>
+      <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-muted mt-6">
+        <span class="inline-flex items-center gap-2"><svg class="size-4 text-cooldeep" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg> Meisterbetrieb</span>
+        <span class="inline-flex items-center gap-2"><svg class="size-4 text-cooldeep" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Festpreis vorab</span>
+        <span class="inline-flex items-center gap-2"><svg class="size-4 text-warmdeep" fill="currentColor" viewBox="0 0 24 24"><path d="M12 23a8 8 0 0 0 8-8c0-3-2-5-3-7-2 1-3 2-3 4 0-3-1-5-4-7-1 4-5 6-5 11a8 8 0 0 0 7 7z"/></svg> 24h-Notdienst</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ STAT-STREIFEN (hell, kalt→warm getönt) ============================================================ -->
+<section id="stats" class="w-full border-y border-line bg-white">
+  <div class="max-w-7xl mx-auto px-6 md:px-10 py-10 md:py-12 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+    <div><p class="statnum text-4xl md:text-5xl font-extrabold font-display txt-cool">2.500+</p><p class="text-sm text-muted mt-1">Bäder, Heizungen & Reparaturen</p></div>
+    <div><p class="statnum text-4xl md:text-5xl font-extrabold font-display txt-cool">20</p><p class="text-sm text-muted mt-1">Jahre Meisterbetrieb</p></div>
+    <div><p class="statnum text-4xl md:text-5xl font-extrabold font-display txt-warm">100%</p><p class="text-sm text-muted mt-1">Mit Festpreis-Angebot</p></div>
+    <div><p class="statnum text-4xl md:text-5xl font-extrabold font-display txt-warm">24h</p><p class="text-sm text-muted mt-1">Notdienst bei Wasserschaden</p></div>
+  </div>
+  <p class="max-w-7xl mx-auto px-6 md:px-10 pb-8 -mt-2 text-center font-mono text-[0.68rem] tracking-[0.14em] uppercase text-muted/70">Beispielwerte · Musterseite</p>
+</section>
+
+<!-- ============================================================ LEISTUNGEN (Kalt/Warm-Spektrum) ============================================================ -->
+<section id="leistungen" class="w-full px-6 md:px-10 py-20 md:py-28">
+  <div class="max-w-7xl mx-auto w-full">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+      <div class="max-w-2xl">
+        <p class="eyebrow mb-3">01 / Leistungen</p>
+        <h2 class="text-4xl md:text-6xl font-extrabold leading-[1.02]">Vom <span class="txt-cool">kalten Wasser</span> bis zur <span class="txt-warm">warmen Heizung</span> – ein Ansprechpartner.</h2>
+      </div>
+      <p class="text-muted max-w-sm">Wer beim Sanitär spart, zahlt zweimal. Deshalb arbeiten wir sauber beim ersten Mal – und Sie haben einen, der's verantwortet, statt zwischen Gewerken hin- und hergeschoben zu werden.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-8 md:gap-10">
+      <!-- KÜHL -->
+      <div>
+        <p class="font-mono text-xs tracking-[0.18em] uppercase txt-cool mb-5 flex items-center gap-2"><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13z"/></svg> Wasser & Bad — kühl</p>
+        <div class="flex flex-col gap-4">
+          <a href="#anfrage" class="lcard cool block rounded-2xl border border-line bg-white p-6">
+            <div class="flex items-start gap-4">
+              <span class="shrink-0 size-12 rounded-xl bg-cool/10 text-cooldeep flex items-center justify-center"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h10a4 4 0 0 1 4 4v6M4 7v10M4 7l3-3M18 17h2"/></svg></span>
+              <div><h3 class="text-xl font-bold mb-1">Sanitär & Rohrinstallation</h3><p class="text-sm text-muted">Undichte Rohre, tropfende Armaturen, verstopfte Abflüsse, neue Leitungen. Sauber verlegt nach ÖNORM – ohne Provisorien, die beim nächsten Mal wieder aufgehen.</p></div>
+            </div>
+          </a>
+          <a href="#anfrage" class="lcard cool block rounded-2xl border border-line bg-white p-6">
+            <div class="flex items-start gap-4">
+              <span class="shrink-0 size-12 rounded-xl bg-cool/10 text-cooldeep flex items-center justify-center"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 21V8a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v13M4 21h16M9 5V3h6v2"/></svg></span>
+              <div><h3 class="text-xl font-bold mb-1">Bad-Sanierung</h3><p class="text-sm text-muted">Vom alten Wannenbad zur ebenerdigen Dusche – die komplette Sanitärtechnik aus einer Hand: Demontage, Leitungen, Abflüsse, WC und Armaturen. Ein Termin, ein Zeitplan, ein fixer Preis.</p></div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <!-- Rohr-Trenner -->
+      <div class="hidden md:block w-[3px] pipe-div rounded-full"></div>
+
+      <!-- WARM -->
+      <div>
+        <p class="font-mono text-xs tracking-[0.18em] uppercase txt-warm mb-5 flex items-center gap-2"><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 23a8 8 0 0 0 8-8c0-3-2-5-3-7-2 1-3 2-3 4 0-3-1-5-4-7-1 4-5 6-5 11a8 8 0 0 0 7 7z"/></svg> Heizung & Notfall — warm</p>
+        <div class="flex flex-col gap-4">
+          <a href="#anfrage" class="lcard warm block rounded-2xl border border-line bg-white p-6">
+            <div class="flex items-start gap-4">
+              <span class="shrink-0 size-12 rounded-xl bg-warm/10 text-warmdeep flex items-center justify-center"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 4h14v14H5zM8 4v14M12 4v14M16 4v14M4 21h16"/></svg></span>
+              <div><h3 class="text-xl font-bold mb-1">Heizung & Wärmepumpe</h3><p class="text-sm text-muted">Heizungstausch, Wärmepumpe, Service vor dem Winter. Wir beraten ehrlich, was sich für Ihr Haus rechnet – und kümmern uns um die Förder-Unterlagen.</p></div>
+            </div>
+          </a>
+          <a href="#anfrage" class="lcard warm block rounded-2xl border border-line bg-white p-6">
+            <div class="flex items-start gap-4">
+              <span class="shrink-0 size-12 rounded-xl bg-warm/10 text-warmdeep flex items-center justify-center"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M5 12H2M22 12h-3M5.6 5.6l2 2M16.4 16.4l2 2M18.4 5.6l-2 2M7.6 16.4l-2 2"/><circle cx="12" cy="12" r="3.2"/></svg></span>
+              <div><h3 class="text-xl font-bold mb-1">Notdienst rund um die Uhr</h3><p class="text-sm text-muted">Rohrbruch, ausgefallene Heizung, Wasser im Keller? Wir sind erreichbar, wenn's drückt – und stoppen den Schaden, bevor er teuer wird.</p></div>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ BAD-SCHWERPUNKT (Feature-Foto) ============================================================ -->
+<section id="bad" class="w-full px-6 md:px-10 py-20 md:py-28 bg-white border-t border-line">
+  <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+    <div class="lg:col-span-7 order-2 lg:order-1">
+      <div class="frame bg-paper">
+        <img src="img/neues-bad.webp" alt="Helles, fertig saniertes Badezimmer mit Badewanne, WC und Waschtisch" loading="lazy" class="w-full h-full object-cover" style="aspect-ratio:4/3" />
+      </div>
+    </div>
+    <div class="lg:col-span-5 order-1 lg:order-2">
+      <p class="eyebrow mb-3">Schwerpunkt · Bad-Sanierung</p>
+      <h2 class="text-4xl md:text-5xl font-extrabold leading-[1.04] mb-5">Ihr Bad, neu gedacht – <span class="txt-cool">sauber installiert von Anschluss bis Armatur</span>.</h2>
+      <p class="text-muted mb-7 leading-relaxed">Das alte Bad raus, die neue Sanitärtechnik rein. Wir kümmern uns um den Teil, der zählt und dicht halten muss: Leitungen, Abflüsse, Vorwandinstallation, bodengleiche Dusche, WC und Armaturen – sauber gesetzt, ordentlich angeschlossen, besenrein übergeben. Ein Ansprechpartner, ein fixer Preis.</p>
+      <ul class="space-y-3 text-sm mb-8">
+        <li class="flex items-start gap-2.5"><svg class="size-5 text-cooldeep shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Bodengleiche Dusche oder Wanne – ganz wie Sie möchten</li>
+        <li class="flex items-start gap-2.5"><svg class="size-5 text-cooldeep shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Wasser, Abfluss &amp; Armaturen fachgerecht neu</li>
+        <li class="flex items-start gap-2.5"><svg class="size-5 text-cooldeep shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Festpreis vorab, schriftliche Abnahme am Ende</li>
+      </ul>
+      <a href="#anfrage" class="btn-ink inline-flex items-center gap-2 px-7 py-3.5">Bad-Anfrage starten <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ABLAUF (Ventil-Route) ============================================================ -->
+<section id="ablauf" class="w-full px-6 md:px-10 py-20 md:py-28 bg-white border-y border-line">
+  <div class="max-w-7xl mx-auto w-full">
+    <div class="max-w-2xl mb-14">
+      <p class="eyebrow mb-3">02 / Ablauf</p>
+      <h2 class="text-4xl md:text-5xl font-extrabold leading-[1.04] mb-5">So läuft's ab – ohne Anruf-Ping-Pong</h2>
+      <p class="text-muted">Sie wissen von Anfang an, was als Nächstes passiert. Transparent, schriftlich, planbar.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-6">
+      <div class="valvestep relative md:text-center"><div class="valveline"></div><div class="valve mb-5"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg></div><span class="font-mono text-xs text-cooldeep">01</span><h3 class="text-lg font-bold mb-1">Anfrage stellen</h3><p class="text-sm text-muted">Formular ausfüllen – 3 Minuten. Kein Telefonmarathon, keine Warteschleife.</p></div>
+      <div class="valvestep relative md:text-center"><div class="valveline"></div><div class="valve mb-5"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg></div><span class="font-mono text-xs text-cooldeep">02</span><h3 class="text-lg font-bold mb-1">Kostenlos vor Ort</h3><p class="text-sm text-muted">Wir sehen uns an, was wirklich nötig ist – und sagen ehrlich, was nicht.</p></div>
+      <div class="valvestep relative md:text-center"><div class="valveline"></div><div class="valve mb-5"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg></div><span class="font-mono text-xs text-cooldeep">03</span><h3 class="text-lg font-bold mb-1">Festpreis-Angebot</h3><p class="text-sm text-muted">Schriftlich, fix. Keine versteckten Positionen, keine Nachberechnung.</p></div>
+      <div class="valvestep relative md:text-center"><div class="valve mb-5" style="border-color:#C2410C;color:#C2410C"><svg class="size-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg></div><span class="font-mono text-xs text-warmdeep">04</span><h3 class="text-lg font-bold mb-1">Ausführung & Abnahme</h3><p class="text-sm text-muted">Pünktlich, ordentlich, Baustelle aufgeräumt – und Abnahme schwarz auf weiß.</p></div>
+    </div>
+    <div class="mt-14"><a href="#anfrage" class="btn-ink inline-flex items-center gap-2 px-7 py-3.5">Online-Anfrage starten <span aria-hidden="true">→</span></a></div>
+  </div>
+</section>
+
+<!-- ============================================================ REFERENZEN (Foto-Galerie) ============================================================ -->
+<section id="referenzen" class="w-full px-6 md:px-10 py-20 md:py-28">
+  <div class="max-w-7xl mx-auto w-full">
+    <div class="mb-12">
+      <div class="max-w-2xl">
+        <p class="eyebrow mb-3">03 / Referenzen</p>
+        <h2 class="text-4xl md:text-5xl font-extrabold leading-[1.04] mb-5">Echte Baustellen,<br/>sauber gearbeitet.</h2>
+        <p class="text-muted">Vom Rohbau bis zum fertigen Bad, von der Heizzentrale bis zur Wärmepumpe – ein Einblick in das, was wir täglich montieren.</p>
+      </div>
+      <ul class="flex flex-col sm:flex-row sm:flex-wrap gap-x-8 gap-y-3 text-sm mt-7">
+        <li class="flex items-center gap-2"><svg class="size-5 text-cooldeep shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Komplett aus einer Hand, ein Zeitplan</li>
+        <li class="flex items-center gap-2"><svg class="size-5 text-cooldeep shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Festpreis, der bis zum Schluss hält</li>
+        <li class="flex items-center gap-2"><svg class="size-5 text-cooldeep shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Jeden Abend besenrein übergeben</li>
+      </ul>
+    </div>
+
+    <!-- Foto-Galerie: echte Arbeiten -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+      <figure class="galitem group overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+        <div class="relative overflow-hidden aspect-[4/3]">
+          <img src="img/fussbodenheizung-verteiler.webp" alt="Sauber installierter Heizkreisverteiler einer Fußbodenheizung" loading="lazy" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
+        </div>
+        <figcaption class="flex items-center gap-2.5 px-4 py-3.5">
+          <span class="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.14em] px-2 py-1 rounded-full bg-warm/10 text-warmdeep">Heizung</span>
+          <span class="text-sm font-medium">Fußbodenheizung – Heizkreisverteiler</span>
+        </figcaption>
+      </figure>
+      <figure class="galitem group overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+        <div class="relative overflow-hidden aspect-[4/3]">
+          <img src="img/rohinstallation.webp" alt="Neu verlegte Wasser- und Abflussleitungen in einer Ziegelwand im Rohbau" loading="lazy" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
+        </div>
+        <figcaption class="flex items-center gap-2.5 px-4 py-3.5">
+          <span class="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.14em] px-2 py-1 rounded-full bg-cool/10 text-cooldeep">Sanitär</span>
+          <span class="text-sm font-medium">Wasser &amp; Abfluss neu verrohrt</span>
+        </figcaption>
+      </figure>
+      <figure class="galitem group overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+        <div class="relative overflow-hidden aspect-[4/3]">
+          <img src="img/bad-sanierung.webp" alt="Fachgerecht montiertes und angeschlossenes wandhängendes WC" loading="lazy" style="object-position:50% 78%" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        </div>
+        <figcaption class="flex items-center gap-2.5 px-4 py-3.5">
+          <span class="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.14em] px-2 py-1 rounded-full bg-cool/10 text-cooldeep">Bad</span>
+          <span class="text-sm font-medium">Wand-WC montiert &amp; angeschlossen</span>
+        </figcaption>
+      </figure>
+      <figure class="galitem group overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+        <div class="relative overflow-hidden aspect-[4/3]">
+          <img src="img/waermepumpe-erdkollektor.webp" alt="Verlegte Erdkollektor-Leitungen für eine Wärmepumpe im Erdreich" loading="lazy" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
+        </div>
+        <figcaption class="flex items-center gap-2.5 px-4 py-3.5">
+          <span class="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.14em] px-2 py-1 rounded-full bg-warm/10 text-warmdeep">Wärmepumpe</span>
+          <span class="text-sm font-medium">Wärmepumpe – Erdkollektor verlegt</span>
+        </figcaption>
+      </figure>
+      <figure class="galitem group overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+        <div class="relative overflow-hidden aspect-[4/3]">
+          <img src="img/heizzentrale.webp" alt="Heizzentrale mit Pufferspeicher und gedämmten Rohrleitungen in einem Heizraum" loading="lazy" style="object-position:50% 62%" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+        </div>
+        <figcaption class="flex items-center gap-2.5 px-4 py-3.5">
+          <span class="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.14em] px-2 py-1 rounded-full bg-warm/10 text-warmdeep">Heizung</span>
+          <span class="text-sm font-medium">Heizzentrale mit Pufferspeicher</span>
+        </figcaption>
+      </figure>
+      <figure class="galitem group overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+        <div class="relative overflow-hidden aspect-[4/3]">
+          <img src="img/flaechenheizung-neubau.webp" alt="Großflächig verlegte Flächenheizung in einem Neubau" loading="lazy" class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105" />
+        </div>
+        <figcaption class="flex items-center gap-2.5 px-4 py-3.5">
+          <span class="shrink-0 font-mono text-[0.62rem] uppercase tracking-[0.14em] px-2 py-1 rounded-full bg-warm/10 text-warmdeep">Neubau</span>
+          <span class="text-sm font-medium">Flächenheizung im Neubau verlegt</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ BEWERTUNGEN ============================================================ -->
+<section id="bewertungen" class="w-full px-6 md:px-10 py-20 md:py-28 bg-white border-y border-line">
+  <div class="max-w-4xl mx-auto w-full text-center">
+    <div class="text-7xl font-display font-extrabold leading-none txt-cool mb-2" aria-hidden="true">&ldquo;</div>
+    <blockquote class="text-2xl md:text-4xl font-display font-bold leading-snug -mt-6">
+      Das neue Bad war exakt zum zugesagten Termin fertig – und der <span class="txt-warm">Festpreis hat bis auf den Cent gehalten</span>.
+    </blockquote>
+    <figcaption class="mt-6 text-muted">Sabine M. · Pöllau</figcaption>
+  </div>
+  <div class="max-w-5xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-5 mt-14">
+    <figure class="border border-line rounded-2xl p-6 bg-paper"><div class="flex gap-0.5 text-warm mb-3"><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><blockquote class="text-sm text-muted leading-relaxed">„Heizung am Sonntag ausgefallen, zwei Stunden später war jemand da. Kein Wuchertarif, alles erklärt."</blockquote><figcaption class="mt-4 text-sm font-semibold">Familie R. · <span class="font-normal text-muted">Hartberg</span></figcaption></figure>
+    <figure class="border border-line rounded-2xl p-6 bg-paper"><div class="flex gap-0.5 text-warm mb-3"><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><blockquote class="text-sm text-muted leading-relaxed">„Endlich ein Installateur, der zurückruft und Termine hält. Die Baustelle war jeden Abend sauber."</blockquote><figcaption class="mt-4 text-sm font-semibold">Hausverwaltung K. · <span class="font-normal text-muted">Friedberg</span></figcaption></figure>
+    <figure class="border border-line rounded-2xl p-6 bg-paper"><div class="flex gap-0.5 text-warm mb-3"><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg class="size-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div><blockquote class="text-sm text-muted leading-relaxed">„Wärmepumpe inklusive Förderantrag – ich musste mich um nichts kümmern. Läuft seit einem Jahr top."</blockquote><figcaption class="mt-4 text-sm font-semibold">Thomas P. · <span class="font-normal text-muted">Fürstenfeld</span></figcaption></figure>
+  </div>
+  <p class="max-w-5xl mx-auto px-6 mt-10 text-center font-mono text-[0.68rem] tracking-[0.14em] uppercase text-muted/70">Beispiel-Bewertungen · frei erfunden</p>
+</section>
+
+<!-- ============================================================ NOTDIENST-BAND (warmes Finale) ============================================================ -->
+<section id="notdienst" class="w-full relative overflow-hidden text-white" style="background:linear-gradient(120deg,#C2410C,#F2840C)">
+  <div class="relative max-w-7xl mx-auto px-6 md:px-10 py-14 md:py-16 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+    <div class="max-w-2xl">
+      <p class="font-mono text-xs uppercase tracking-[0.22em] mb-3 flex items-center gap-2"><span class="inline-block size-2 rounded-full bg-white animate-pulse"></span> Notdienst · rund um die Uhr</p>
+      <h2 class="text-3xl md:text-4xl font-extrabold leading-[1.05]">Wasserrohrbruch? Heizung aus?<br/>Jede Stunde zählt.</h2>
+      <p class="mt-3 text-white/85 max-w-xl">Schildern Sie kurz, was los ist – wir melden uns umgehend und stoppen den Schaden, bevor er teuer wird.</p>
+    </div>
+    <a href="#anfrage" class="bg-white text-warmdeep font-bold inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl shrink-0 hover:-translate-y-0.5 transition-transform">Notfall melden <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- ============================================================ ANFRAGE-FUNNEL (Digitales Erstgespräch – PROMINENT, Sie-Form) ============================================================ -->
+<section id="anfrage" class="w-full px-6 md:px-10 py-20 md:py-28 relative">
+  <div class="absolute inset-0 pointer-events-none" style="background:radial-gradient(60% 60% at 85% 10%, rgba(14,165,196,.10), transparent 60%)"></div>
+  <div class="relative max-w-5xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="lg:col-span-4">
+      <p class="eyebrow mb-3">04 / Digitales Erstgespräch</p>
+      <h2 class="text-4xl md:text-5xl font-extrabold leading-[1.04] mb-4">Etwas mit Wasser oder Wärme nicht in Ordnung?</h2>
+      <p class="text-muted mb-6">Stellen Sie Ihre Anfrage in 3 Minuten. Wir melden uns zeitnah – in der Regel innerhalb von 1–2 Werktagen – mit einem klaren nächsten Schritt.</p>
+      <ul class="space-y-3 text-sm">
+        <li class="flex items-center gap-2"><svg class="size-5 text-cooldeep shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Kostenlos & unverbindlich</li>
+        <li class="flex items-center gap-2"><svg class="size-5 text-cooldeep shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Antwort in der Regel innerhalb von 1–2 Werktagen</li>
+        <li class="flex items-center gap-2"><svg class="size-5 text-cooldeep shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75 11.25 15 15 9.75"/></svg> Kein Telefonmarathon</li>
+      </ul>
+    </div>
+
+    <div class="lg:col-span-8 bg-white border border-line rounded-2xl p-6 md:p-9 shadow-xl">
+      <div id="kf-anchor" class="mb-8 scroll-mt-28">
+        <div class="flex justify-between text-xs font-mono text-muted mb-2"><span id="kf-step-label">Schritt 1 von 3</span><span id="kf-step-title">Leistung wählen</span></div>
+        <div class="w-full h-1.5 bg-line rounded-full overflow-hidden"><div id="kf-progress" class="progress-bar h-full bg-cool rounded-full" style="width:33%"></div></div>
+      </div>
+
+      <div id="kf-step-1" class="funnel-step active">
+        <p class="mb-4 font-semibold text-lg">Worum geht es?</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="kf-leistung-cards">
+          <label class="option-card p-4 flex items-start gap-3"><input type="radio" name="kf-leistung" value="Sanitär / Rohr" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-cool text-white items-center justify-center mt-0.5"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div class="w-5 h-5 shrink-0 rounded-full border-2 border-line mt-0.5 no-check"></div><div><p class="font-semibold">Sanitär & Rohre</p><p class="text-sm text-muted">Leitungen, Armaturen, Abflüsse, WC</p></div></label>
+          <label class="option-card p-4 flex items-start gap-3"><input type="radio" name="kf-leistung" value="Bad-Sanierung" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-cool text-white items-center justify-center mt-0.5"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div class="w-5 h-5 shrink-0 rounded-full border-2 border-line mt-0.5 no-check"></div><div><p class="font-semibold">Bad-Sanierung</p><p class="text-sm text-muted">Neues Bad, barrierefreie Dusche</p></div></label>
+          <label class="option-card p-4 flex items-start gap-3"><input type="radio" name="kf-leistung" value="Heizungstausch" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-cool text-white items-center justify-center mt-0.5"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div class="w-5 h-5 shrink-0 rounded-full border-2 border-line mt-0.5 no-check"></div><div><p class="font-semibold">Heizung & Wärmepumpe</p><p class="text-sm text-muted">Tausch, Wärmepumpe, Service</p></div></label>
+          <label class="option-card p-4 flex items-start gap-3"><input type="radio" name="kf-leistung" value="Neubau-Installation" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-cool text-white items-center justify-center mt-0.5"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div class="w-5 h-5 shrink-0 rounded-full border-2 border-line mt-0.5 no-check"></div><div><p class="font-semibold">Neubau-Installation</p><p class="text-sm text-muted">Komplette Haustechnik für Neu-/Zubau</p></div></label>
+          <label class="option-card p-4 flex items-start gap-3"><input type="radio" name="kf-leistung" value="Wartung / Service" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-cool text-white items-center justify-center mt-0.5"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div class="w-5 h-5 shrink-0 rounded-full border-2 border-line mt-0.5 no-check"></div><div><p class="font-semibold">Wartung & Service</p><p class="text-sm text-muted">Therme, Heizung, regelmäßiger Check</p></div></label>
+          <label class="option-card warmpick p-4 flex items-start gap-3"><input type="radio" name="kf-leistung" value="Rohrbruch / Notfall" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-warmdeep text-white items-center justify-center mt-0.5"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><div class="w-5 h-5 shrink-0 rounded-full border-2 border-line mt-0.5 no-check"></div><div><p class="font-semibold txt-warm">Rohrbruch / Notfall</p><p class="text-sm text-muted">Kein Warmwasser, Heizung aus, Wasser im Keller</p></div></label>
+        </div>
+        <button onclick="kfNext(1)" class="mt-6 btn-ink w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3">Weiter →</button>
+      </div>
+
+      <div id="kf-step-2" class="funnel-step">
+        <p class="mb-4 font-semibold text-lg">Wann & wie dringend?</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6" id="kf-dringlichkeit-cards">
+          <label class="option-card warmpick p-4 text-center"><input type="radio" name="kf-dringlichkeit" value="Notfall – sofort" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-warmdeep text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold txt-warm">Notfall – sofort</p><p class="text-xs text-muted mt-1">Rohrbruch, kein Warmwasser</p></label>
+          <label class="option-card p-4 text-center"><input type="radio" name="kf-dringlichkeit" value="In den nächsten 4 Wochen" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold">In den nächsten 4 Wochen</p><p class="text-xs text-muted mt-1">Ich plane voraus</p></label>
+          <label class="option-card p-4 text-center"><input type="radio" name="kf-dringlichkeit" value="Planung / kein Zeitdruck" class="sr-only" /><div class="check-icon size-5 shrink-0 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold">Planung / kein Zeitdruck</p><p class="text-xs text-muted mt-1">Ich sammle erst Infos & Angebote</p></label>
+        </div>
+        <div class="mb-6"><label class="block text-sm font-semibold mb-2" for="kf-details">Kurze Beschreibung (optional)</label><textarea id="kf-details" rows="4" placeholder="z.B. Wohnung Baujahr 1990, Bad komplett erneuern, alte Therme soll raus, Wärmepumpe wäre interessant..." class="fld w-full px-3 py-2 text-sm resize-none"></textarea></div>
+        <div class="flex gap-3"><button onclick="kfBack(2)" class="btn-out inline-flex items-center justify-center px-6 py-3">← Zurück</button><button onclick="kfNext(2)" class="btn-ink inline-flex items-center justify-center px-8 py-3">Weiter →</button></div>
+      </div>
+
+      <div id="kf-step-3" class="funnel-step">
+        <p class="mb-4 font-semibold text-lg">Wie erreichen wir Sie?</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div><label class="block text-sm font-semibold mb-2" for="kf-name">Ihr Name *</label><input type="text" id="kf-name" required placeholder="Max Mustermann" class="fld w-full px-3 py-2.5 text-sm" /></div>
+          <div><label class="block text-sm font-semibold mb-2" for="kf-telefon">Telefonnummer <span class="text-muted font-normal">(optional)</span></label><input type="tel" id="kf-telefon" placeholder="+43 XXX XXXXXXX" class="fld w-full px-3 py-2.5 text-sm" /></div>
+        </div>
+        <div class="mb-4"><label class="block text-sm font-semibold mb-2" for="kf-email">E-Mail-Adresse *</label><input type="email" id="kf-email" required placeholder="max@beispiel.at" class="fld w-full px-3 py-2.5 text-sm" /></div>
+        <div class="mb-3 flex items-start gap-2 text-sm"><input type="checkbox" id="kf-dsgvo" class="mt-1 accent-cool shrink-0" /><label for="kf-dsgvo" class="text-muted cursor-pointer">Ich stimme der Verarbeitung meiner Daten gemäß <button type="button" onclick="openDrawer()" class="underline hover:text-cooldeep">Datenschutzerklärung</button> zu.</label></div>
+        <div class="flex gap-3"><button onclick="kfBack(3)" class="btn-out inline-flex items-center justify-center px-6 py-3">← Zurück</button><button onclick="kfSubmit()" class="btn-ink inline-flex items-center justify-center px-8 py-3">Anfrage absenden →</button></div>
+        <p class="mt-3 text-xs text-muted">Mit dem Absenden stimmen Sie der Verarbeitung Ihrer Daten gemäß unserer <button type="button" onclick="openDrawer()" class="underline hover:text-cooldeep">Datenschutzerklärung</button> zu.</p>
+      </div>
+
+      <div id="kf-step-done" class="funnel-step text-center py-8">
+        <div class="size-16 rounded-full bg-cool/10 flex items-center justify-center mx-auto mb-4"><svg class="size-8 text-cooldeep" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+        <h3 class="text-2xl font-bold mb-2">Anfrage abgeschickt</h3>
+        <p class="text-muted max-w-md mx-auto">Im Echtbetrieb ginge Ihre Anfrage jetzt an den Betrieb – mit Eingangsbestätigung per E-Mail und Rückmeldung innerhalb von 1–2 Werktagen.</p>
+        <p class="text-sm text-muted max-w-md mx-auto mt-4">Dies ist eine <button type="button" onclick="openDemoNote()" class="underline hover:text-cooldeep">Musterseite</button> – es wurden keine Daten übertragen oder gespeichert.</p>
+        <button type="button" onclick="kfShowStep(0)" class="btn-out inline-flex items-center justify-center px-6 py-3 mt-6">Formular neu starten</button>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ KARRIERE (Bewerber-Funnel – DEZENT, Du-Form) ============================================================ -->
+<section id="karriere" class="w-full px-6 md:px-10 py-16 md:py-24 bg-ink text-white">
+  <div class="max-w-5xl mx-auto w-full">
+    <div class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 mb-8 text-xs font-mono tracking-[0.18em] uppercase" style="color:#5CD0E0">
+      <svg class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Für Bewerber · nicht für Kunden
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5">
+        <h2 class="text-2xl md:text-3xl font-extrabold leading-[1.1] mb-3">Kein Notfall-Ping um Mitternacht ohne Ausgleich.</h2>
+        <p class="text-white/70 text-sm mb-5">Du kennst dein Handwerk und bist es leid, hinter Pfusch herzuräumen und auf den Lohn zu warten? Und wenn's mal spät wird im Keller am Rohr – dann weißt du es vorher und es zählt. Schreib uns, in 60 Sekunden.</p>
+        <ul class="space-y-2 text-sm text-white/70">
+          <li class="flex items-start gap-2"><svg class="size-5 shrink-0" style="color:#5CD0E0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> Lohn am Ersten, nicht „irgendwann"</li>
+          <li class="flex items-start gap-2"><svg class="size-5 shrink-0" style="color:#5CD0E0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> Volles Ersatzteillager & Firmenauto</li>
+          <li class="flex items-start gap-2"><svg class="size-5 shrink-0" style="color:#5CD0E0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg> Überschaubare Touren, planbarer Feierabend</li>
+        </ul>
+      </div>
+
+      <div class="lg:col-span-7 bg-white text-ink border border-line rounded-2xl p-6 md:p-8">
+        <div id="jm-anchor" class="mb-6 scroll-mt-28">
+          <div class="flex justify-between text-xs font-mono text-muted mb-2"><span id="jm-step-label">Schritt 1 von 3</span><span id="jm-step-title">Wer bist du?</span></div>
+          <div class="w-full h-1.5 bg-line rounded-full overflow-hidden"><div id="jm-progress" class="progress-bar h-full bg-cool rounded-full" style="width:33%"></div></div>
+        </div>
+
+        <div id="jm-step-1" class="funnel-step active">
+          <p class="mb-4 font-semibold">Was bringst du mit?</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="jm-profil-cards">
+            <label class="option-card p-4 text-center"><input type="radio" name="jm-profil" value="Geselle" class="sr-only" /><div class="check-icon size-5 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold text-sm">Geselle</p><p class="text-xs text-muted mt-1">Installateur – Gas · Wasser · Heizung</p></label>
+            <label class="option-card p-4 text-center"><input type="radio" name="jm-profil" value="Heizungstechniker" class="sr-only" /><div class="check-icon size-5 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold text-sm">Heizungstechniker</p><p class="text-xs text-muted mt-1">Heizung, Wärmepumpe, Therme</p></label>
+            <label class="option-card p-4 text-center"><input type="radio" name="jm-profil" value="Quereinsteiger" class="sr-only" /><div class="check-icon size-5 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold text-sm">Quereinsteiger</p><p class="text-xs text-muted mt-1">Handwerklich fit, lernst schnell</p></label>
+            <label class="option-card p-4 text-center"><input type="radio" name="jm-profil" value="Lehrling" class="sr-only" /><div class="check-icon size-5 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold text-sm">Lehrling</p><p class="text-xs text-muted mt-1">Du suchst einen Ausbildungsplatz</p></label>
+          </div>
+          <button onclick="jmNext(1)" class="mt-6 btn-ink w-full sm:w-auto inline-flex items-center justify-center px-8 py-3">Weiter →</button>
+        </div>
+
+        <div id="jm-step-2" class="funnel-step">
+          <p class="mb-4 font-semibold">Was suchst du?</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6" id="jm-suche-cards">
+            <label class="option-card p-4 text-center"><input type="radio" name="jm-suche" value="Vollzeit" class="sr-only" /><div class="check-icon size-5 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold text-sm">Vollzeitstelle</p><p class="text-xs text-muted mt-1">Fester Job, langfristig</p></label>
+            <label class="option-card p-4 text-center"><input type="radio" name="jm-suche" value="Teilzeit" class="sr-only" /><div class="check-icon size-5 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold text-sm">Teilzeitstelle</p><p class="text-xs text-muted mt-1">Reduzierte Stunden, flexibel</p></label>
+            <label class="option-card p-4 text-center"><input type="radio" name="jm-suche" value="Probearbeiten" class="sr-only" /><div class="check-icon size-5 rounded-full bg-cool text-white items-center justify-center mx-auto mb-2"><svg class="size-3 m-auto" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div><p class="font-semibold text-sm">Reinschnuppern</p><p class="text-xs text-muted mt-1">Probearbeitstag, unverbindlich</p></label>
+          </div>
+          <div class="flex gap-3"><button onclick="jmBack(2)" class="btn-out inline-flex items-center justify-center px-6 py-3">← Zurück</button><button onclick="jmNext(2)" class="btn-ink inline-flex items-center justify-center px-8 py-3">Weiter →</button></div>
+        </div>
+
+        <div id="jm-step-3" class="funnel-step">
+          <p class="mb-4 font-semibold">Wie können wir dich erreichen?</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <div><label class="block text-sm font-semibold mb-2" for="jm-name">Dein Name *</label><input type="text" id="jm-name" required placeholder="Max Mustermann" class="fld w-full px-3 py-2.5 text-sm" /></div>
+            <div><label class="block text-sm font-semibold mb-2" for="jm-telefon">Telefonnummer <span class="text-muted font-normal">(optional)</span></label><input type="tel" id="jm-telefon" placeholder="+43 XXX XXXXXXX" class="fld w-full px-3 py-2.5 text-sm" /></div>
+          </div>
+          <div class="mb-4"><label class="block text-sm font-semibold mb-2" for="jm-email">E-Mail-Adresse *</label><input type="email" id="jm-email" required placeholder="max@beispiel.at" class="fld w-full px-3 py-2.5 text-sm" /></div>
+          <div class="mb-6"><label class="block text-sm font-semibold mb-2" for="jm-nachricht">Kurz über dich (optional)</label><textarea id="jm-nachricht" rows="3" placeholder="z.B. 4 Jahre als Installateur, suche einen Betrieb, wo Lohn und Werkzeug passen..." class="fld w-full px-3 py-2 text-sm resize-none"></textarea></div>
+          <div class="flex gap-3"><button onclick="jmBack(3)" class="btn-out inline-flex items-center justify-center px-6 py-3">← Zurück</button><button onclick="jmSubmit()" class="btn-ink inline-flex items-center justify-center px-8 py-3">Bewerbung absenden →</button></div>
+          <p class="mt-3 text-xs text-muted">Mit dem Absenden stimmst du der Verarbeitung deiner Daten gemäß unserer <button type="button" onclick="openDrawer()" class="underline hover:text-cooldeep">Datenschutzerklärung</button> zu.</p>
+        </div>
+
+        <div id="jm-step-done" class="funnel-step text-center py-8">
+          <div class="size-16 rounded-full bg-cool/10 flex items-center justify-center mx-auto mb-4"><svg class="size-8 text-cooldeep" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div>
+          <h3 class="text-2xl font-bold mb-2">Bewerbung abgeschickt</h3>
+          <p class="text-muted max-w-md mx-auto">Im Echtbetrieb bekämst du jetzt eine Bestätigung per E-Mail, und der Betrieb hätte deine Angaben direkt im Postfach.</p>
+          <p class="text-sm text-muted max-w-md mx-auto mt-4">Dies ist eine <button type="button" onclick="openDemoNote()" class="underline hover:text-cooldeep">Musterseite</button> – es wurden keine Daten übertragen oder gespeichert.</p>
+          <button type="button" onclick="jmShowStep(0)" class="btn-out inline-flex items-center justify-center px-6 py-3 mt-6">Formular neu starten</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ KONTAKT + ÜBER UNS ============================================================ -->
+<section id="kontakt" class="w-full px-6 md:px-10 py-20 md:py-28">
+  <div class="max-w-7xl mx-auto w-full">
+    <div class="max-w-3xl mb-12">
+      <p class="eyebrow mb-3">05 / Über uns & Kontakt</p>
+      <h2 class="text-4xl md:text-5xl font-extrabold leading-[1.04] mb-6">Ihr Installateur in Hartberg & Umgebung</h2>
+      <div class="space-y-4 text-muted leading-relaxed text-lg">
+        <p>Seit über 20 Jahren montieren wir Bäder, tauschen Heizungen und reparieren, was tropft – für Familien, Bauherren und Hausverwaltungen in der Region. Wir erscheinen pünktlich, arbeiten sauber und übergeben mit schriftlicher Abnahme.</p>
+        <p>Sie erreichen uns direkt – kein Callcenter, kein Weiterverbinden. Wer mit Ihnen spricht, steht später auch in Ihrem Bad.</p>
+      </div>
+    </div>
+
+    <!-- Kontakt-Karte + Standortkarte nebeneinander -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+      <div class="bg-white border border-line rounded-2xl shadow-sm p-6 md:p-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-6">
+          <div><p class="font-mono text-xs uppercase tracking-wide text-muted mb-1">E-Mail</p><a href="mailto:office@installateur-musterseite.at" class="font-semibold hover:text-cooldeep break-all">office@installateur-musterseite.at</a></div>
+          <div><p class="font-mono text-xs uppercase tracking-wide text-muted mb-1">Telefon</p><p class="font-semibold">+43 XXX XXXXXXX</p></div>
+          <div><p class="font-mono text-xs uppercase tracking-wide text-muted mb-1">Region</p><p class="font-semibold">Hartberg & ca. 40 km Umkreis</p></div>
+          <div><p class="font-mono text-xs uppercase tracking-wide text-muted mb-1">Notdienst</p><p class="font-semibold txt-warm">24 h erreichbar</p></div>
+        </div>
+        <a href="#anfrage" class="btn-ink inline-flex items-center justify-center gap-2 px-7 py-3 w-full">Online-Anfrage starten <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="frame bg-paper"><img src="img/karte-einzugsgebiet.svg" alt="Karte: Einzugsgebiet rund um Hartberg, ca. 40 km Umkreis" class="w-full h-full min-h-[20rem] object-contain p-2" /></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ FOOTER ============================================================ -->
+<footer id="footer" class="w-full bg-ink text-white">
+  <div class="max-w-7xl mx-auto px-6 md:px-10 pt-16 pb-8">
+    <div class="pb-12">
+      <span class="text-5xl md:text-7xl font-extrabold font-display tracking-tight grad-cw">Installateur.</span>
+      <p class="text-white/60 mt-4 max-w-xl">Installateur-Meisterbetrieb in Hartberg & Umgebung (Steiermark). Sauber montiert, mit Festpreis kalkuliert, mit Abnahme übergeben – und im Notfall rund um die Uhr da. Wasser, das hält. Wärme, die bleibt.</p>
+    </div>
+    <div class="h-px w-full bg-white/15"></div>
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-6 text-sm">
+      <ul class="flex flex-wrap gap-x-6 gap-y-2 text-white/60">
+        <li><a href="#" onclick="openDrawer();return false;" class="underline hover:text-white transition-colors">Impressum</a></li>
+        <li><a href="#" onclick="openDrawer();return false;" class="underline hover:text-white transition-colors">Datenschutzerklärung</a></li>
+      </ul>
+      <p class="text-white/40">© 2026 Installateur Musterseite. Alle Rechte vorbehalten.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================ JAVASCRIPT ============================================================ -->
+<script>
+  document.getElementById('nav-toggle').addEventListener('click', function() {
+    document.getElementById('mobile-menu').classList.toggle('hidden');
+  });
+  document.querySelectorAll('#mobile-menu a').forEach(function(link) {
+    link.addEventListener('click', function() { document.getElementById('mobile-menu').classList.add('hidden'); });
+  });
+
+  function initOptionCards(container) {
+    container.querySelectorAll('.option-card').forEach(function(card) {
+      card.addEventListener('click', function() {
+        container.querySelectorAll('.option-card').forEach(function(c) { c.classList.remove('selected'); });
+        card.classList.add('selected');
+        var radio = card.querySelector('input[type="radio"]');
+        if (radio) radio.checked = true;
+      });
+    });
+  }
+  document.querySelectorAll('[id$="-cards"]').forEach(initOptionCards);
+
+  function scrollToAnchor(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - 100;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+
+  /* ===== MUSTERSEITE: Die Formulare senden NICHTS.
+     kfSubmit()/jmSubmit() zeigen nur den Abschluss-Schritt an.
+     Kein Webhook, keine E-Mail, keine Speicherung. ===== */
+  var kfSteps = ['kf-step-1','kf-step-2','kf-step-3','kf-step-done'];
+  var kfTitles = ['Leistung wählen','Details angeben','Kontaktdaten','Fertig'];
+  function kfShowStep(n) {
+    kfSteps.forEach(function(id) { document.getElementById(id).classList.remove('active'); });
+    document.getElementById(kfSteps[n]).classList.add('active');
+    var stepNum = n < 3 ? (n + 1) : 3;
+    document.getElementById('kf-step-label').textContent = 'Schritt ' + stepNum + ' von 3';
+    document.getElementById('kf-step-title').textContent = kfTitles[n];
+    document.getElementById('kf-progress').style.width = (n === 0 ? 33 : n === 1 ? 66 : 100) + '%';
+  }
+  function kfNext(s){ kfShowStep(s); scrollToAnchor('kf-anchor'); }
+  function kfBack(s){ kfShowStep(s-2); scrollToAnchor('kf-anchor'); }
+  function kfSubmit(){ kfShowStep(3); scrollToAnchor('kf-anchor'); }
+
+  var jmSteps = ['jm-step-1','jm-step-2','jm-step-3','jm-step-done'];
+  var jmTitles = ['Wer bist du?','Was suchst du?','Deine Kontaktdaten','Fertig'];
+  function jmShowStep(n) {
+    jmSteps.forEach(function(id) { document.getElementById(id).classList.remove('active'); });
+    document.getElementById(jmSteps[n]).classList.add('active');
+    var stepNum = n < 3 ? (n + 1) : 3;
+    document.getElementById('jm-step-label').textContent = 'Schritt ' + stepNum + ' von 3';
+    document.getElementById('jm-step-title').textContent = jmTitles[n];
+    document.getElementById('jm-progress').style.width = (n === 0 ? 33 : n === 1 ? 66 : 100) + '%';
+  }
+  function jmNext(s){ jmShowStep(s); scrollToAnchor('jm-anchor'); }
+  function jmBack(s){ jmShowStep(s-2); scrollToAnchor('jm-anchor'); }
+  function jmSubmit(){ jmShowStep(3); scrollToAnchor('jm-anchor'); }
+
+</script>
+
+<!-- ============================================================ MUSTERSEITEN-HINWEIS ============================================================ -->
+<button type="button" onclick="openDemoNote()" class="sm:hidden fixed bottom-4 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-line bg-white/90 backdrop-blur px-3 py-1.5 text-[0.62rem] font-mono uppercase tracking-[0.16em] text-muted shadow-sm" aria-label="Hinweis zur Musterseite">
+  <span class="inline-block size-1.5 rounded-full bg-cool"></span> Musterseite
+</button>
+
+<div id="demo-note" class="fixed inset-0 z-[70] hidden items-center justify-center px-5" role="dialog" aria-modal="true" aria-labelledby="demo-note-title">
+  <div class="absolute inset-0 bg-ink/60" onclick="closeDemoNote()"></div>
+  <div id="demo-note-card" class="relative w-full max-w-md rounded-2xl border border-line bg-paper p-7 shadow-2xl">
+    <p class="eyebrow mb-3">Hinweis</p>
+    <h2 id="demo-note-title" class="text-2xl md:text-3xl font-extrabold font-display leading-[1.1] mb-3">Das hier ist eine Musterseite.</h2>
+    <p class="text-sm text-muted leading-relaxed mb-5">Sie zeigt beispielhaft den Internetauftritt eines Installationsbetriebs – mit zwei mehrstufigen Formularen: eines für Kundenanfragen, eines für Bewerbungen.</p>
+    <ul class="space-y-2.5 text-sm text-muted mb-7">
+      <li class="flex items-start gap-2.5"><svg class="size-4 shrink-0 mt-0.5 text-cooldeep" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg> Betrieb, Kennzahlen, Bewertungen und Kontaktdaten sind frei erfunden.</li>
+      <li class="flex items-start gap-2.5"><svg class="size-4 shrink-0 mt-0.5 text-cooldeep" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Die Formulare lassen sich durchklicken, senden aber nichts – es werden keine Daten übertragen oder gespeichert.</li>
+    </ul>
+    <button type="button" onclick="closeDemoNote()" class="btn-ink w-full inline-flex items-center justify-center px-6 py-3">Verstanden</button>
+  </div>
+</div>
+
+<script>
+  function openDemoNote() {
+    var m = document.getElementById('demo-note');
+    m.classList.remove('hidden'); m.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDemoNote() {
+    var m = document.getElementById('demo-note');
+    m.classList.add('hidden'); m.classList.remove('flex');
+    document.body.style.overflow = '';
+    try { sessionStorage.setItem('demoNoteSeen', '1'); } catch (e) {}
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var seen = false;
+    try { seen = sessionStorage.getItem('demoNoteSeen') === '1'; } catch (e) {}
+    if (!seen) setTimeout(openDemoNote, 600);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDemoNote(); });
+</script>
+
+<!-- ============================================================ DRAWER: Impressum & Datenschutz ============================================================ -->
+<div id="drawer-backdrop" class="fixed inset-0 z-40 bg-black/60 hidden" onclick="closeDrawer()"></div>
+<div id="drawer-panel" class="fixed top-0 right-0 z-50 h-full w-full sm:w-[640px] lg:w-[720px] bg-paper text-ink shadow-2xl flex flex-col" style="transform:translateX(100%); transition:transform .35s cubic-bezier(.4,0,.2,1);" aria-modal="true" role="dialog" aria-label="Rechtliche Informationen">
+  <div class="flex items-center justify-between border-b border-line px-6 py-4 shrink-0">
+    <h2 class="text-lg font-bold">Rechtliche Informationen</h2>
+    <button onclick="closeDrawer()" class="flex size-9 items-center justify-center rounded-full border border-line text-muted hover:border-cooldeep hover:text-cooldeep transition-colors" aria-label="Schließen"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="flex-1 overflow-y-auto px-6 py-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-2">
+      <div>
+        <h3 class="mb-4 text-xl font-bold border-b border-line pb-3">Impressum</h3>
+        <div class="space-y-4 text-sm text-muted leading-relaxed">
+          <div><p class="font-semibold text-ink">Angaben gemäß § 5 ECG / § 25 MedienG</p><p>Installateur Musterseite<br/>Musterstraße 1<br/>8230 Hartberg<br/>Österreich</p></div>
+          <div><p class="font-semibold text-ink">Kontakt</p><p>Telefon: +43 XXX XXXXXXX<br/>E-Mail: office@installateur-musterseite.at</p></div>
+          <div><p class="font-semibold text-ink">Unternehmensgegenstand</p><p>Installations- & Gebäudetechnik – Sanitär, Heizung, Bad-Sanierung & Notdienst</p></div>
+          <div><p class="font-semibold text-ink">Berufsbezeichnung & berufsrechtliche Regelungen</p><p>Berufsbezeichnung: Installations- und Gebäudetechnikmeister (verliehen in Österreich)<br/>Mitglied der Wirtschaftskammer Österreich, Landesinnung der Sanitär-, Heizungs- und Lüftungstechnik<br/>Es gelten die Gewerbeordnung sowie die einschlägigen ÖNORMEN. <span class="txt-cool">UID-Nummer / Firmenbuchnummer / Gewerbeberechtigung: bitte vor Liveschaltung eintragen.</span></p></div>
+          <div><p class="font-semibold text-ink">Steuerlicher Hinweis</p><p>Sofern zutreffend: umsatzsteuerbefreit gemäß Kleinunternehmerregelung.</p></div>
+          <div class="rounded-xl border border-line bg-white p-4"><p class="font-semibold text-ink mb-1">Hinweis</p><p>Dies ist eine Musterseite ohne realen Betreiber. Betrieb, Anschrift, Kennzahlen, Bewertungen und Kontaktdaten sind frei erfunden. Vor einer Liveschaltung sind sämtliche Angaben durch die tatsächlichen Betriebsdaten zu ersetzen.</p></div>
+        </div>
+      </div>
+      <div>
+        <h3 class="mb-4 text-xl font-bold border-b border-line pb-3">Datenschutzerklärung</h3>
+        <div class="space-y-4 text-sm text-muted leading-relaxed">
+          <div><p class="font-semibold text-ink">1. Datenschutz auf einen Blick</p><p>Die folgenden Hinweise geben einen einfachen Überblick darüber, was mit Ihren personenbezogenen Daten passiert, wenn Sie diese Website besuchen.</p></div>
+          <div><p class="font-semibold text-ink">2. Verantwortliche Stelle</p><p>Installateur Musterseite<br/>Musterstraße 1, 8230 Hartberg<br/>E-Mail: office@installateur-musterseite.at</p></div>
+          <div><p class="font-semibold text-ink">3. Anfrage- & Bewerbungsformular</p><p>Wenn Sie das Anfrage- oder Bewerbungsformular nutzen, werden Ihre Angaben zur Bearbeitung Ihres Anliegens und für den Fall von Anschlussfragen verarbeitet und gespeichert. Diese Daten geben wir nicht ohne Ihre Einwilligung weiter.</p></div>
+          <div><p class="font-semibold text-ink">4. Auftragsverarbeiter (Make.com)</p><p>Im Echtbetrieb würde zur Verarbeitung und zum Versand von Anfragen der Automatisierungsdienst <strong class="text-ink">Make.com</strong> als Auftragsverarbeiter eingesetzt. Es käme KEINE KI-Textgenerierung zum Einsatz – die E-Mails basieren auf festen Vorlagen. Auf dieser Musterseite werden keine Daten übertragen.</p></div>
+          <div><p class="font-semibold text-ink">5. Ihre Rechte</p><p>Sie haben jederzeit das Recht auf unentgeltliche Auskunft über Herkunft, Empfänger und Zweck Ihrer gespeicherten Daten sowie ein Recht auf Berichtigung oder Löschung.</p></div>
+          <div><p class="font-semibold text-ink">6. Cookies & Tracking</p><p>Diese Website verwendet keine Tracking-Cookies. Es werden ausschließlich technisch notwendige Daten verarbeitet.</p></div>
+          <div><p class="txt-cool">Platzhalterhinweis: Dies ist ein Muster-Datenschutztext. Bitte vor Liveschaltung rechtlich anpassen lassen.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="shrink-0 border-t border-line px-6 py-4 text-xs text-muted">Musterseite – Alle Angaben ohne Gewähr. Bitte vor Liveschaltung rechtlich prüfen lassen.</div>
+</div>
+
+<script>
+  function openDrawer() {
+    document.getElementById('drawer-backdrop').classList.remove('hidden');
+    document.getElementById('drawer-panel').style.transform = 'translateX(0)';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDrawer() {
+    document.getElementById('drawer-panel').style.transform = 'translateX(100%)';
+    document.body.style.overflow = '';
+    setTimeout(function() { document.getElementById('drawer-backdrop').classList.add('hidden'); }, 350);
+  }
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeDrawer(); });
+</script>
+
+<!-- ===== Motion: Scroll-Reveal + Count-up + Rohr-Fortschritt ===== -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var groups = ['#leistungen .lcard','#ablauf .valvestep','#referenzen .galitem','#bewertungen figure','#kontakt .frame'];
+    var revealEls = [];
+    groups.forEach(function (sel) {
+      document.querySelectorAll(sel).forEach(function (el, i) {
+        el.classList.add('reveal');
+        el.style.transitionDelay = Math.min(i, 5) * 70 + 'ms';
+        revealEls.push(el);
+      });
+    });
+    if (reduce || !('IntersectionObserver' in window)) {
+      revealEls.forEach(function (el) { el.classList.add('in'); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+      revealEls.forEach(function (el) { io.observe(el); });
+    }
+
+    var statEls = document.querySelectorAll('#stats .statnum');
+    function animateCount(el) {
+      var raw = el.getAttribute('data-target') || el.textContent.trim();
+      el.setAttribute('data-target', raw);
+      var num = parseInt(raw.replace(/[^0-9]/g, ''), 10);
+      if (isNaN(num)) return;
+      var prefix = raw.match(/^[^0-9]*/)[0];
+      var suffix = raw.match(/[^0-9]*$/)[0];
+      if (reduce) { el.textContent = raw; return; }
+      var start = null, dur = 1200;
+      function step(ts) {
+        if (!start) start = ts;
+        var p = Math.min((ts - start) / dur, 1);
+        var eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = prefix + Math.round(num * eased).toLocaleString('de-DE') + suffix;
+        if (p < 1) requestAnimationFrame(step); else el.textContent = raw;
+      }
+      requestAnimationFrame(step);
+    }
+    if (statEls.length) {
+      if (reduce || !('IntersectionObserver' in window)) { statEls.forEach(animateCount); }
+      else {
+        var sObs = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (e.isIntersecting) { animateCount(e.target); sObs.unobserve(e.target); } });
+        }, { threshold: 0.6 });
+        statEls.forEach(function (el) { sObs.observe(el); });
+      }
+    }
+
+    // Rohr-Fortschrittsleiste füllt sich kalt→warm
+    var fill = document.querySelector('#pipebar > i');
+    if (fill) {
+      var ticking = false;
+      function upd() {
+        var h = document.documentElement;
+        var max = h.scrollHeight - h.clientHeight;
+        var p = max > 0 ? (h.scrollTop || window.pageYOffset) / max : 0;
+        fill.style.width = (p * 100).toFixed(2) + '%';
+        ticking = false;
+      }
+      window.addEventListener('scroll', function () { if (!ticking) { requestAnimationFrame(upd); ticking = true; } }, { passive: true });
+      upd();
+    }
+  });
+</script>
+
+</body>
+</html>
